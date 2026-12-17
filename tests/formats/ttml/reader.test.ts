@@ -339,6 +339,17 @@ describe("ttml reader", () => {
     expect(doc.lines[0]?.p).toMatchObject([{ text: "Hi" }, { text: "there" }]);
   });
 
+  test("drops an empty timed span between two words", () => {
+    const source = makeTtml(
+      '<div begin="1.000" end="3.000"><p begin="1.000" end="3.000"><span begin="1.000" end="2.000">saved </span><span begin="2.000" end="2.100"></span><span begin="2.100" end="3.000">years</span></p></div>'
+    );
+
+    expect(readLyrics(source, "ttml").lines[0]?.p).toMatchObject([
+      { begin: 1000, end: 2000, text: "saved " },
+      { begin: 2100, end: 3000, text: "years" },
+    ]);
+  });
+
   test("accepts an unknown Apple attribute rather than failing the read", () => {
     const source = makeTtml(
       '<div begin="1.000" end="3.000"><p begin="1.000" end="3.000"><span begin="1.000" end="3.000">Hi</span></p></div>'
