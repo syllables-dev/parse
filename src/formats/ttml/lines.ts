@@ -51,7 +51,13 @@ function lyricNodes(nodes: XmlNode[]) {
     (node) =>
       node.kind === "text" ||
       // <br> is presentational; this profile already models a paragraph as one line
-      (owned(node.uri) && !is(node, "br", ttmlUri))
+      (owned(node.uri) &&
+        !is(node, "br", ttmlUri) &&
+        // apple ships empty timed spans, which carry no lyric for any consumer to time
+        !(
+          is(node, "span", ttmlUri) &&
+          textNodes(node.children).every((text) => !text.text)
+        ))
   );
 }
 
