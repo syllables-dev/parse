@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      packages: write
     steps:
       - if: github.ref != 'refs/heads/master'
         run: echo "publish only runs on master" && exit 1
@@ -52,6 +53,14 @@ jobs:
 
       - if: steps.version.outputs.publish == 'true'
         run: npm publish --access public
+
+      # vault installs the scope from github packages, so every release goes to both registries
+      - if: steps.version.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> "$NPM_CONFIG_USERCONFIG"
+          npm publish --registry https://npm.pkg.github.com
 
       - if: steps.version.outputs.publish == 'true'
         env:
